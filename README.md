@@ -1,211 +1,197 @@
 # Mobility
 
-ROS 2와 Gazebo를 이용한 가변형 모빌리티 시뮬레이션입니다. 평상시에는 바퀴로
-주행하고, 다리를 접은 뒤 궤도(트랙) 모드로 전환해 주행할 수 있습니다.
+ROS 2와 Gazebo를 기반으로 바퀴 주행과 궤도(트랙) 주행을 전환하는 가변형
+모빌리티 시뮬레이션 프로젝트입니다.
 
-## 개발 환경
+이 문서는 현재 코드의 구조와 동작 원리를 설명합니다. 설치, 빌드, 실행, 키 조작,
+문제 해결 방법은 [README_RUN.md](README_RUN.md)를 참고하세요.
 
-- Ubuntu 22.04
-- ROS 2 Humble
-- Gazebo Fortress (`ros_gz`)
-- `ros2_control`, `gz_ros2_control`
+## 시스템 개요
 
-아래 명령은 ROS 2 Humble이 이미 설치된 Ubuntu 22.04 환경을 기준으로 합니다.
+로봇은 차체와 네 모서리의 `ring → carrier → wheel` 직렬 관절 구조로 이루어져
+있습니다. 평상시에는 네 바퀴를 차동 구동하고, 궤도 모드에서는 carrier를 약
+120도 접은 다음 ring을 구동합니다.
 
-## 설치
+두 주행 모드가 같은 관절 자원을 동시에 사용하지 않도록 `ros2_control`
+컨트롤러를 position/velocity 쌍으로 구성하고, 모드 전환 시 controller manager의
+`switch_controller` 서비스로 활성 컨트롤러를 교체합니다.
 
-```bash
-sudo apt update
-sudo apt install \
-  python3-colcon-common-extensions \
-  python3-rosdep \
-  ros-humble-ros-gz \
-  ros-humble-gz-ros2-control \
-  ros-humble-ros2-control \
-  ros-humble-ros2-controllers \
-  ros-humble-xacro \
-  ros-humble-rviz2 \
-  ros-humble-joint-state-publisher-gui
-```
+| 구분 | 바퀴 모드 | 궤도 모드 |
+|---|---|---|
+| 주행 관절 | 4개 wheel | 4개 ring |
+| 주행 제어기 | `diff_drive_controller` | `track_velocity_controller` |
+| 자세 제어 | carrier position, ring position | carrier velocity 보정 |
+| 주행 입력 | `Twist` | `Float64MultiArray` |
+| 초기 상태 | 활성 | 비활성 |
 
-저장소를 받은 뒤 프로젝트 최상위 디렉터리(`Mobility`)에서 의존성을 확인하고
-빌드합니다.
-
-```bash
-cd Mobility
-source /opt/ros/humble/setup.bash
-
-# rosdep을 처음 사용하는 PC에서만 필요
-sudo rosdep init
-rosdep update
-
-rosdep install --from-paths src --ignore-src -r -y
-colcon build --symlink-install
-source install/setup.bash
-```
-
-`sudo rosdep init`에서 이미 초기화되었다는 메시지가 나오면 해당 단계는 건너뛰면
-됩니다. 새 터미널을 열 때마다 다음 두 줄을 다시 실행해야 합니다.
-
-```bash
-source /opt/ros/humble/setup.bash
-source <Mobility 경로>/install/setup.bash
-```
-
-## Gazebo 시뮬레이션 실행
-
-터미널 1에서 Gazebo와 로봇을 실행합니다.
-
-```bash
-cd Mobility
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-ros2 launch URDF_description gazebo.launch.py
-```
-
-로봇은 Gazebo 시작 약 5초 후 생성되고, 각 제어기는 약 8~10초 후 활성화됩니다.
-터미널에 `Configured and activated` 메시지가 표시될 때까지 기다린 뒤 조작 노드를
-실행하세요.
-
-터미널 2에서 통합 주행 컨트롤러를 실행합니다.
-
-```bash
-cd Mobility
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-ros2 run URDF_description drive_controller
-```
-
-키를 누르면 해당 속도로 계속 주행하며, `k`를 눌러야 정지합니다.
-
-| 키 | 동작 |
-|---|---|
-| `i` | 전진 |
-| `,` | 후진 |
-| `j` | 좌회전 |
-| `l` | 우회전 |
-| `k` | 정지 |
-| `f` | 바퀴 모드 ↔ 궤도 모드 전환 |
-| `q` 또는 `Ctrl+C` | 컨트롤러 종료 |
-
-초기 상태는 바퀴 모드입니다. `f`를 누르면 다리가 약 120도 접힌 뒤 궤도 모드로
-전환됩니다. 다시 `f`를 누르면 궤도를 정지하고 다리를 펴 바퀴 모드로 복귀합니다.
-
-> 키보드 노드는 터미널의 표준 입력을 직접 읽으므로 반드시 별도 터미널에서
-> 실행하고, 해당 터미널에 입력 포커스를 둔 상태로 조작해야 합니다.
-
-## URDF만 RViz에서 확인
-
-Gazebo 없이 로봇 모델과 관절 움직임만 확인할 때 사용합니다.
-
-```bash
-cd Mobility
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-ros2 launch URDF_description display.launch.py
-```
-
-`joint_state_publisher_gui` 없이 실행하려면 다음과 같이 지정합니다.
-
-```bash
-ros2 launch URDF_description display.launch.py gui:=False
-```
-
-## 보조 컨트롤러
-
-통합 주행에는 `drive_controller` 사용을 권장합니다. 아래 노드는 기능을 따로
-시험할 때 사용할 수 있습니다.
-
-### 다리 자세만 조작
-
-Gazebo가 실행 중인 다른 터미널에서:
-
-```bash
-ros2 run URDF_description leg_pose_teleop
-```
-
-| 키 | 동작 |
-|---|---|
-| `f` | 서기 ↔ 접기 |
-| `s` | 강제로 다리 펴기 |
-| `d` | 강제로 다리 접기 |
-| `q` | 종료 |
-
-### 궤도 모드만 조작
-
-```bash
-ros2 run URDF_description track_mode_controller
-```
-
-`f`로 궤도 모드에 들어간 뒤 `i`, `,`, `j`, `l`, `k`로 조작합니다. 이 노드는
-바퀴 모드 주행 명령을 보내지 않습니다. 동일한 제어기를 사용하는 조작 노드를
-동시에 실행하지 마세요.
-
-## 상태 확인 및 문제 해결
-
-### 컨트롤러가 준비되었는지 확인
-
-```bash
-ros2 control list_controllers
-```
-
-정상 실행 시 다음 제어기가 `active` 상태여야 합니다.
-
-- `joint_state_broadcaster`
-- `diff_drive_controller`
-- `leg_position_controller`
-- `track_position_controller`
-
-`leg_velocity_controller`와 `track_velocity_controller`는 바퀴 모드에서
-`inactive`가 정상이며, 궤도 모드로 전환하면 활성 상태가 서로 바뀝니다.
-
-### `Package 'URDF_description' not found`
-
-프로젝트를 빌드한 뒤 현재 터미널에서 환경을 다시 불러옵니다.
-
-```bash
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-```
-
-### `package 'ros_gz_sim' not found` 또는 Gazebo 플러그인 오류
-
-Gazebo 연동 패키지를 설치하고 다시 실행합니다.
-
-```bash
-sudo apt install ros-humble-ros-gz ros-humble-gz-ros2-control
-```
-
-### 모드 전환 시 `switch_controller 서비스를 찾을 수 없습니다`
-
-Gazebo 실행 직후 조작 노드를 너무 빨리 실행했거나 `gz_ros2_control`이 로드되지
-않은 상태입니다. Gazebo 터미널의 오류를 확인하고, 10초 이상 기다린 뒤
-`ros2 control list_controllers`로 제어기 상태를 확인하세요.
-
-## 프로젝트 구조
+## 전체 동작 흐름
 
 ```text
-src/URDF_description/
-├── launch/        # Gazebo/RViz 실행 파일
-├── urdf/          # 로봇 xacro, Gazebo 및 ros2_control 설정
-├── meshes/        # 로봇 3D 메시
-├── config/        # 제어기, RViz, ROS-Gazebo 브리지 설정
-└── URDF_description/
-    ├── drive_controller.py
-    ├── leg_pose_teleop.py
-    └── track_mode_controller.py
+키보드 입력
+    │
+    ▼
+drive_controller
+    ├─ 바퀴 모드 ── Twist ──> diff_drive_controller ──> 4개 wheel
+    │
+    ├─ 모드 전환 ── switch_controller 서비스 ──> controller_manager
+    │
+    └─ 궤도 모드 ── 속도 배열 ──> track_velocity_controller ──> 4개 ring
+                         ▲
+                         └─ /joint_states 기반 반대 속도
+                            ──> leg_velocity_controller ──> 4개 carrier
 ```
 
-## 개발 시 검증
+`drive_controller`가 통합 진입점입니다.
 
-```bash
-colcon build --symlink-install
-source install/setup.bash
-xacro src/URDF_description/urdf/URDF.xacro > /tmp/mobility.urdf
-check_urdf /tmp/mobility.urdf
-colcon test --packages-select URDF_description
-colcon test-result --verbose
+1. 시작 시 바퀴 모드이며 `/diff_drive_controller/cmd_vel_unstamped`에 속도 명령을
+   보냅니다.
+2. 궤도 모드 진입 시 바퀴를 정지하고 carrier 목표 자세를
+   `[-2.0944, 2.0944, 2.0944, -2.0944]` rad로 보냅니다.
+3. 2초 후 carrier/ring의 position 제어기를 내리고 velocity 제어기를 활성화합니다.
+4. ring 속도를 좌우로 배분하여 직진·후진·제자리 회전을 수행합니다.
+5. ring이 회전하는 동안 `/joint_states`의 실제 ring 속도에 반대되는 carrier
+   속도를 50 Hz로 명령해 다리 자세를 유지합니다.
+6. 바퀴 모드 복귀 시 ring을 먼저 정지하고 position 제어기로 되돌린 다음 carrier를
+   0 rad 자세로 폅니다.
+
+## 로봇 모델
+
+### 링크와 관절
+
+모델의 기준 프레임은 `base_footprint`이며, 고정 관절을 통해 `base_link`와
+연결됩니다. 각 모서리는 다음 계층을 가집니다.
+
+```text
+base_link
+├─ cover (fixed)
+└─ ring (continuous)
+   └─ carrier (continuous)
+      └─ wheel (continuous)
 ```
 
-현재 URDF 파싱과 패키지 빌드는 정상입니다. 기본 린트 테스트는 기존 소스의
-저작권 문구 누락 및 Python 스타일 문제로 일부 실패할 수 있습니다.
+가동 관절은 wheel 4개, ring 4개, carrier 4개로 총 12개입니다. 좌측 관절 축은
+주로 `+Z`, 우측 관절 축은 `-Z`로 정의되어 있으므로 같은 물리 방향을 만들 때
+좌우 명령 부호가 달라집니다. 이 차이는 바퀴 모드에서는
+`right_wheel_radius_multiplier: -1.0`, 통합 컨트롤러의 궤도 모드에서는
+`RING_SIGN`으로 보정합니다.
+
+### Xacro 구성
+
+- `URDF.xacro`: 링크, 관절, STL visual/collision, 질량과 관성 정의
+- `URDF.ros2control`: Gazebo 하드웨어 플러그인과 12개 관절의 command/state
+  interface 정의
+- `URDF.gazebo`: 재질, 마찰, self-collision 및 `gz_ros2_control` 플러그인 설정
+- `materials.xacro`: RViz용 silver 재질 정의
+
+모든 형상은 `meshes/`의 STL을 0.001 배율로 불러옵니다. collision에도 동일한
+상세 메시를 사용합니다.
+
+## 제어기 구성
+
+`config/controllers.yaml`의 controller manager 갱신 주기는 100 Hz입니다.
+
+| 제어기 | 대상 | 인터페이스 | 역할 |
+|---|---|---|---|
+| `joint_state_broadcaster` | 전체 관절 | state | `/joint_states` 발행 |
+| `diff_drive_controller` | wheel 4개 | velocity | 4륜 스키드 스티어 주행 및 odometry/TF |
+| `leg_position_controller` | carrier 4개 | position | 서기/접기 자세 명령 |
+| `leg_velocity_controller` | carrier 4개 | velocity | 궤도 주행 중 carrier 자세 보정 |
+| `track_position_controller` | ring 4개 | position | 바퀴 모드에서 ring 고정 |
+| `track_velocity_controller` | ring 4개 | velocity | 궤도 주행 |
+
+차동 구동 모델은 바퀴 반지름 0.075 m, 좌우 간격 0.612 m를 사용합니다.
+`open_loop`는 비활성화되어 실제 joint feedback으로 odometry를 계산하며,
+`odom → base_footprint` TF를 발행합니다.
+
+## ROS 노드
+
+### `drive_controller`
+
+바퀴/궤도 주행과 모드 전환을 한 노드에서 담당하는 기본 조작 노드입니다.
+
+- 바퀴 속도: 선속도 0.5 m/s, 각속도 1.0 rad/s
+- 궤도 속도: 3.0 rad/s
+- 궤도 회전 배율: 0.6
+- carrier 보정 주기: 50 Hz
+- controller manager 서비스 대기: 2초, 전환 응답 제한: 3초
+
+키 입력 한 번이 상태를 갱신하고 명령 한 번을 발행하는 구조입니다. 다만
+`diff_drive_controller`에는 0.5초의 `cmd_vel_timeout`이 설정되어 있어 바퀴 모드의
+지속 주행 동작은 실제 controller timeout 설정의 영향을 받습니다.
+
+### `leg_pose_teleop`
+
+`leg_position_controller`에 서기(0 rad) 또는 접기(±2.0944 rad) 자세만 보내는
+독립 시험 노드입니다. 실제 관절 상태를 읽지 않으며 내부 토글 상태만 관리합니다.
+
+### `track_mode_controller`
+
+바퀴 구동을 제외한 궤도 모드 전환과 ring 주행을 시험하는 보조 노드입니다.
+통합 노드와 마찬가지로 controller switching과 carrier 속도 보정을 수행하지만,
+좌우 ring 명령에 별도 축 방향 부호 보정은 적용하지 않습니다.
+
+동일한 command topic이나 controller manager를 다루는 조작 노드는 동시에
+실행하지 않는 것이 안전합니다.
+
+## Launch 구성
+
+### `gazebo.launch.py`
+
+Gazebo Fortress의 빈 월드를 실행하고 다음 순서로 시스템을 준비합니다.
+
+| 시점 | 작업 |
+|---:|---|
+| 즉시 | Gazebo, robot state publisher, `/clock` 브리지 실행 |
+| 5초 | `/robot_description`에서 로봇 생성 (`z=0.32`) |
+| 8초 | joint state broadcaster 활성화 |
+| 9초 | diff drive controller 활성화 |
+| 10초 | leg/track position controller 활성화 |
+| 10초 | leg/track velocity controller를 inactive 상태로 로드 |
+
+ROS-Gazebo 브리지는 현재 `/clock`만 Gazebo에서 ROS로 전달합니다.
+
+### `display.launch.py`
+
+Xacro를 펼쳐 robot state publisher와 RViz를 실행합니다. `gui` 인자에 따라
+`joint_state_publisher_gui` 또는 일반 `joint_state_publisher`를 선택하므로
+Gazebo 없이 관절과 모델을 확인할 수 있습니다.
+
+## 패키지와 디렉터리
+
+```text
+mobility_ws/
+├── README.md                   # 코드 분석 및 설계 문서
+├── README_RUN.md               # 설치·빌드·실행 가이드
+└── src/URDF_description/
+    ├── URDF_description/       # Python 제어 노드
+    ├── launch/                 # Gazebo/RViz launch
+    ├── config/                 # controller, bridge, RViz 설정
+    ├── urdf/                   # 모델 및 ros2_control/Gazebo 설정
+    ├── meshes/                 # STL 모델
+    ├── test/                   # ament lint 테스트
+    ├── package.xml             # ROS 2 패키지 의존성
+    └── setup.py                # 설치 데이터와 console script 등록
+```
+
+패키지는 `ament_python` 기반이며 다음 console script를 제공합니다.
+
+- `drive_controller`
+- `leg_pose_teleop`
+- `track_mode_controller`
+
+## 현재 코드에서 확인되는 주의점
+
+- 패키지명 `URDF_description`은 ROS 패키지 관례의 소문자 이름과 다릅니다.
+- `package.xml`과 `setup.py`의 버전, 설명, 관리자, 라이선스가 초기 placeholder
+  상태입니다.
+- Gazebo의 controller 생성은 서비스 준비 여부가 아니라 고정 지연 시간에
+  의존합니다. 환경이 느리면 spawner가 실패할 수 있습니다.
+- `drive_controller`와 `track_mode_controller`는 별도 spin thread를 실행하면서
+  메인 thread에서도 `spin_once`/`spin_until_future_complete`를 호출하므로 동일
+  node executor 사용 방식에 대한 점검이 필요합니다.
+- 종료 시 마지막 정지 명령을 항상 보내지는 않으므로 조작 노드 종료 전 정지
+  명령을 주는 편이 안전합니다.
+- STL 상세 메시를 collision geometry로 그대로 사용해 시뮬레이션 계산 비용이
+  커질 수 있습니다.
+- 기본 테스트는 copyright, flake8, PEP 257 검사만 포함하며 제어 로직의 unit/
+  integration test는 없습니다.
