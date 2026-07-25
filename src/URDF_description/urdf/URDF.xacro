@@ -1,0 +1,516 @@
+<?xml version="1.0" ?>
+<robot name="URDF" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<xacro:include filename="$(find URDF_description)/urdf/materials.xacro" />
+<xacro:include filename="$(find URDF_description)/urdf/URDF.ros2control" />
+<xacro:include filename="$(find URDF_description)/urdf/URDF.gazebo" />
+
+<link name="base_footprint"/>
+
+<joint name="base_footprint_joint" type="fixed">
+  <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+  <parent link="base_footprint"/>
+  <child link="base_link"/>
+</joint>
+
+<link name="base_link">
+  <inertial>
+    <origin xyz="-0.2993900539398371 0.01994678606953812 -0.19999999999999862" rpy="0 0 0"/>
+    <mass value="14.589553823282422"/>
+    <inertia ixx="0.458865" iyy="1.400059" izz="0.946313" ixy="-0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="cover_left_front_v2_1">
+  <inertial>
+    <origin xyz="-0.011201551196699078 -0.010552968777114322 -0.0022223297111537317" rpy="0 0 0"/>
+    <mass value="3.037640492560047"/>
+    <inertia ixx="0.008284" iyy="0.008667" izz="0.013998" ixy="-0.000863" iyz="-0.000955" ixz="-0.001096"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.60209 -0.019776 -0.026" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/cover_left_front_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.60209 -0.019776 -0.026" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/cover_left_front_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="cover_left_rear_v2_1">
+  <inertial>
+    <origin xyz="0.010049838544056177 -0.01055296877711424 -0.002222329711172661" rpy="0 0 0"/>
+    <mass value="3.0376404925600524"/>
+    <inertia ixx="0.008284" iyy="0.008741" izz="0.014072" ixy="0.001038" iyz="-0.000955" ixz="0.001121"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00331 -0.019776 -0.026" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/cover_left_rear_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.00331 -0.019776 -0.026" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/cover_left_rear_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="cover_right_front_v1_1">
+  <inertial>
+    <origin xyz="-0.011201551196727166 -0.009586657636832363 0.0022223297111915175" rpy="0 0 0"/>
+    <mass value="3.037640492560047"/>
+    <inertia ixx="0.008343" iyy="0.008667" izz="0.014057" ixy="-0.001034" iyz="0.000976" ixz="0.001096"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.60209 -0.019776 0.426" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/cover_right_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.60209 -0.019776 0.426" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/cover_right_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="cover_right_rear_v1_1">
+  <inertial>
+    <origin xyz="0.010049838544056297 -0.009586657636832306 0.002222329711172255" rpy="0 0 0"/>
+    <mass value="3.0376404925600533"/>
+    <inertia ixx="0.008343" iyy="0.008741" izz="0.014132" ixy="0.000929" iyz="0.000976" ixz="-0.001121"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00331 -0.019776 0.426" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/cover_right_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.00331 -0.019776 0.426" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/cover_right_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="ring_right_rear_v1_1">
+  <inertial>
+    <origin xyz="-5.3939825136409963e-08 -2.912913392091876e-07 -0.045525969717614356" rpy="0 0 0"/>
+    <mass value="2.6706822447801475"/>
+    <inertia ixx="0.008987" iyy="0.008987" izz="0.01684" ixy="-0.0" iyz="-0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00331 -0.019776 0.426" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/ring_right_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.00331 -0.019776 0.426" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/ring_right_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="carrier_right_rear_v2_1">
+  <inertial>
+    <origin xyz="-5.394019265882871e-08 -0.04407372845432766 -0.005026279746395579" rpy="0 0 0"/>
+    <mass value="1.7779177114476374"/>
+    <inertia ixx="0.011007" iyy="0.002415" izz="0.013392" ixy="0.0" iyz="-2e-06" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00331 -0.019776 0.496" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/carrier_right_rear_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.00331 -0.019776 0.496" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/carrier_right_rear_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="carrier_right_front_v2_1">
+  <inertial>
+    <origin xyz="-5.394021806992555e-08 -0.044073728454327624 -0.005026279746376705" rpy="0 0 0"/>
+    <mass value="1.7779177114476374"/>
+    <inertia ixx="0.011007" iyy="0.002415" izz="0.013392" ixy="0.0" iyz="-2e-06" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.60209 -0.019776 0.496" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/carrier_right_front_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.60209 -0.019776 0.496" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/carrier_right_front_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="ring_left_rear_v1_1">
+  <inertial>
+    <origin xyz="-5.3939825136409963e-08 -2.912913378144699e-07 0.045525969717614495" rpy="0 0 0"/>
+    <mass value="2.6706822447801475"/>
+    <inertia ixx="0.008987" iyy="0.008987" izz="0.01684" ixy="0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00331 -0.019776 -0.026" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/ring_left_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.00331 -0.019776 -0.026" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/ring_left_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="carrier_left_rear_v2_1">
+  <inertial>
+    <origin xyz="-5.39401926635992e-08 -0.04407372845432768 0.004973720253604499" rpy="0 0 0"/>
+    <mass value="1.7779177114476374"/>
+    <inertia ixx="0.011007" iyy="0.002415" izz="0.013392" ixy="0.0" iyz="-2e-06" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00331 -0.019776 -0.096" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/carrier_left_rear_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.00331 -0.019776 -0.096" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/carrier_left_rear_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="ring_left_front_v1_1">
+  <inertial>
+    <origin xyz="-5.393982238643957e-08 -2.912913378144699e-07 0.04552596971763313" rpy="0 0 0"/>
+    <mass value="2.6706822447801475"/>
+    <inertia ixx="0.008987" iyy="0.008987" izz="0.01684" ixy="0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.60209 -0.019776 -0.026" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/ring_left_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.60209 -0.019776 -0.026" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/ring_left_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="carrier_left_front_v2_1">
+  <inertial>
+    <origin xyz="-5.394018975923842e-08 -0.04407372845432764 0.0049737202536231095" rpy="0 0 0"/>
+    <mass value="1.7779177114476374"/>
+    <inertia ixx="0.011007" iyy="0.002415" izz="0.013392" ixy="0.0" iyz="-2e-06" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.60209 -0.019776 -0.096" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/carrier_left_front_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.60209 -0.019776 -0.096" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/carrier_left_front_v2_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<!-- FIXED: wheel_left_front_v1_1 origins recomputed so that the joint
+     "left_front_wheel" origin mirrors the right side's clean
+     (0, -0.2, -0.01)-style hub offset instead of carrying an
+     uncompensated absolute-coordinate residual. Mesh position in
+     space is unchanged; only where the rotation axis (joint origin)
+     sits relative to the mesh has been corrected. -->
+<link name="wheel_left_front_v1_1">
+  <inertial>
+    <origin xyz="-5.393985380575117e-08 -2.912913381614146e-07 0.02499999999998148" rpy="0 0 0"/>
+    <mass value="5.195582312746719"/>
+    <inertia ixx="0.009569" iyy="0.009569" izz="0.017253" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.60209 0.180224 -0.106" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/wheel_left_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.60209 0.180224 -0.106" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/wheel_left_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<!-- FIXED: wheel_left_rear_v1_1 origins recomputed the same way as
+     wheel_left_front_v1_1 above. -->
+<link name="wheel_left_rear_v1_1">
+  <inertial>
+    <origin xyz="-5.393982855468257e-08 -2.912913383834592e-07 0.025000000000000466" rpy="0 0 0"/>
+    <mass value="5.195582312746719"/>
+    <inertia ixx="0.009569" iyy="0.009569" izz="0.017253" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00331 0.180224 -0.106" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/wheel_left_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.00331 0.180224 -0.106" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/wheel_left_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="wheel_right_front_v1_1">
+  <inertial>
+    <origin xyz="-5.393985380575117e-08 -2.912913381614146e-07 -0.02499999999998148" rpy="0 0 0"/>
+    <mass value="5.195582312746719"/>
+    <inertia ixx="0.009569" iyy="0.009569" izz="0.017253" ixy="0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.60209 0.180224 0.506" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/wheel_right_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.60209 0.180224 0.506" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/wheel_right_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="wheel_right_rear_v1_1">
+  <inertial>
+    <origin xyz="-5.393982855468257e-08 -2.912913383834592e-07 -0.025000000000000466" rpy="0 0 0"/>
+    <mass value="5.195582312746719"/>
+    <inertia ixx="0.009569" iyy="0.009569" izz="0.017253" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.00331 0.180224 0.506" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/wheel_right_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.00331 0.180224 0.506" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/wheel_right_rear_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="ring_right_front_v1_1">
+  <inertial>
+    <origin xyz="-5.39398505861044e-08 -2.912913392022487e-07 -0.04552596971759543" rpy="0 0 0"/>
+    <mass value="2.6706822447801475"/>
+    <inertia ixx="0.008987" iyy="0.008987" izz="0.01684" ixy="-0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.60209 -0.019776 0.426" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/ring_right_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.60209 -0.019776 0.426" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find URDF_description)/meshes/ring_right_front_v1_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="Rigid 1" type="fixed">
+  <origin xyz="-0.60209 0.019776 0.026" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="cover_left_front_v2_1"/>
+</joint>
+
+<joint name="Rigid 2" type="fixed">
+  <origin xyz="0.00331 0.019776 0.026" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="cover_left_rear_v2_1"/>
+</joint>
+
+<joint name="Rigid 3" type="fixed">
+  <origin xyz="-0.60209 0.019776 -0.426" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="cover_right_front_v1_1"/>
+</joint>
+
+<joint name="Rigid 4" type="fixed">
+  <origin xyz="0.00331 0.019776 -0.426" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="cover_right_rear_v1_1"/>
+</joint>
+
+<joint name="right_rear_ring" type="continuous">
+  <origin xyz="0.00331 0.019776 -0.426" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="ring_right_rear_v1_1"/>
+  <axis xyz="0.0 0.0 -1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<joint name="right_rear_carrier" type="continuous">
+  <origin xyz="0.0 0.0 -0.07" rpy="0 0 0"/>
+  <parent link="ring_right_rear_v1_1"/>
+  <child link="carrier_right_rear_v2_1"/>
+  <axis xyz="0.0 0.0 -1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<!-- NOTE: name fixed. This connects the RIGHT_FRONT ring->carrier
+     (parent ring_right_front_v1_1 / child carrier_right_front_v2_1).
+     Exporter had mislabeled this "left_front_carrier". -->
+<joint name="right_front_carrier" type="continuous">
+  <origin xyz="0.0 0.0 -0.07" rpy="0 0 0"/>
+  <parent link="ring_right_front_v1_1"/>
+  <child link="carrier_right_front_v2_1"/>
+  <axis xyz="0.0 -0.0 -1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<joint name="left_rear_ring" type="continuous">
+  <origin xyz="0.00331 0.019776 0.026" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="ring_left_rear_v1_1"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<joint name="left_rear_carrier" type="continuous">
+  <origin xyz="0.0 0.0 0.07" rpy="0 0 0"/>
+  <parent link="ring_left_rear_v1_1"/>
+  <child link="carrier_left_rear_v2_1"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<joint name="left_front_ring" type="continuous">
+  <origin xyz="-0.60209 0.019776 0.026" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="ring_left_front_v1_1"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<!-- NOTE: name fixed. This connects the LEFT_FRONT ring->carrier
+     (parent ring_left_front_v1_1 / child carrier_left_front_v2_1).
+     Exporter had mislabeled this "right_front_carrier". -->
+<joint name="left_front_carrier" type="continuous">
+  <origin xyz="0.0 0.0 0.07" rpy="0 0 0"/>
+  <parent link="ring_left_front_v1_1"/>
+  <child link="carrier_left_front_v2_1"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<!-- FIXED: origin was "-0.606873 -0.174447 0.046" (uncompensated
+     absolute-coordinate residual from the exporter, which put the
+     rotation axis away from the wheel hub). Now mirrors the right
+     side's clean carrier->wheel offset "0 -0.2 -0.01" (Z sign
+     flipped to match the left side's axis convention). See the
+     matching wheel_left_front_v1_1 link origins above, which were
+     shifted by the same delta so the mesh stays in the same place. -->
+<joint name="left_front_wheel" type="continuous">
+  <origin xyz="0 -0.2 0.01" rpy="0 0 0"/>
+  <parent link="carrier_left_front_v2_1"/>
+  <child link="wheel_left_front_v1_1"/>
+  <axis xyz="-0.0 -0.0 1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<!-- FIXED: origin was "-0.001473 -0.174447 0.046"; same issue and
+     same fix as left_front_wheel above. -->
+<joint name="left_rear_wheel" type="continuous">
+  <origin xyz="0 -0.2 0.01" rpy="0 0 0"/>
+  <parent link="carrier_left_rear_v2_1"/>
+  <child link="wheel_left_rear_v1_1"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<joint name="right_front_wheel" type="continuous">
+  <origin xyz="0.0 -0.2 -0.01" rpy="0 0 0"/>
+  <parent link="carrier_right_front_v2_1"/>
+  <child link="wheel_right_front_v1_1"/>
+  <axis xyz="0.0 -0.0 -1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<joint name="right_rear_wheel" type="continuous">
+  <origin xyz="0.0 -0.2 -0.01" rpy="0 0 0"/>
+  <parent link="carrier_right_rear_v2_1"/>
+  <child link="wheel_right_rear_v1_1"/>
+  <axis xyz="0.0 0.0 -1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<joint name="right_front_ring" type="continuous">
+  <origin xyz="-0.60209 0.019776 -0.426" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="ring_right_front_v1_1"/>
+  <axis xyz="0.0 0.0 -1.0"/>
+  <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+</robot>

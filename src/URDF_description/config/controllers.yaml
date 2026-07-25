@@ -1,0 +1,91 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+    leg_position_controller:
+      type: position_controllers/JointGroupPositionController
+    leg_velocity_controller:
+      type: velocity_controllers/JointGroupVelocityController
+
+    track_position_controller:
+      type: position_controllers/JointGroupPositionController
+
+    track_velocity_controller:
+      type: velocity_controllers/JointGroupVelocityController
+
+
+diff_drive_controller:
+  ros__parameters:
+    # 스키드 스티어: 앞/뒤 바퀴를 좌/우 그룹으로 묶어서 diff_drive_controller가
+    # 4바퀴를 동시에 제어하도록 함
+    left_wheel_names: ["left_front_wheel", "left_rear_wheel"]
+    right_wheel_names: ["right_front_wheel", "right_rear_wheel"]
+
+    wheel_separation: 0.612          # 좌우 바퀴 간 거리 (URDF 실측치, m)
+    wheel_radius: 0.075              # 바퀴 직경 150mm -> 반지름 0.075m
+
+    wheel_separation_multiplier: 1.0
+    left_wheel_radius_multiplier: 1.0
+    right_wheel_radius_multiplier: -1.0
+
+    publish_rate: 50.0
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    pose_covariance_diagonal: [0.001, 0.001, 0.0, 0.0, 0.0, 0.01]
+    twist_covariance_diagonal: [0.001, 0.0, 0.0, 0.0, 0.0, 0.01]
+
+    open_loop: false
+    enable_odom_tf: true
+
+    cmd_vel_timeout: 0.5
+    use_stamped_vel: false
+
+    linear.x.max_velocity: 1.0
+    linear.x.min_velocity: -1.0
+    linear.x.max_acceleration: 1.0
+    linear.x.min_acceleration: -1.0
+
+    angular.z.max_velocity: 2.0
+    angular.z.min_velocity: -2.0
+    angular.z.max_acceleration: 2.0
+    angular.z.min_acceleration: -2.0
+
+
+leg_position_controller:
+  ros__parameters:
+    joints:
+      - left_front_carrier
+      - left_rear_carrier
+      - right_front_carrier
+      - right_rear_carrier
+
+
+track_position_controller:
+  ros__parameters:
+    joints:
+      - left_front_ring
+      - left_rear_ring
+      - right_front_ring
+      - right_rear_ring
+
+
+track_velocity_controller:
+  ros__parameters:
+    joints:
+      - left_front_ring
+      - left_rear_ring
+      - right_front_ring
+      - right_rear_ring
+leg_velocity_controller:
+  ros__parameters:
+    joints:
+      - left_front_carrier
+      - left_rear_carrier
+      - right_front_carrier
+      - right_rear_carrier
