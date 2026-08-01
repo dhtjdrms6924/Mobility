@@ -53,6 +53,7 @@ docs/
 - 특정 기능 설명
 - 참고 링크 정리
 - 환경 관련 체크리스트
+- Git 브랜치 운영: `reference/2026-08-01-114218-git-branch-workflow.md`
 
 ### notes
 
