@@ -18,10 +18,10 @@ ROS 2와 Gazebo를 기반으로 바퀴 주행과 궤도(트랙) 주행을 전환
 
 | 구분 | 바퀴 모드 | 궤도 모드 |
 |---|---|---|
-| 주행 관절 | 4개 wheel | 4개 ring |
-| 주행 제어기 | `diff_drive_controller` | `track_velocity_controller` |
+| 주행 관절/접촉 | 4개 wheel | ring 4개 + track physics link 2개 |
+| 주행 제어기 | `diff_drive_controller` | ring controller + Gazebo TrackController |
 | 자세 제어 | carrier position, ring position | carrier velocity 보정 |
-| 주행 입력 | `Twist` | `Float64MultiArray` |
+| 주행 입력 | `Twist` | `Float64MultiArray` + `/track_cmd_vel` Twist |
 | 초기 상태 | 활성 | 비활성 |
 
 ## 전체 동작 흐름
@@ -36,9 +36,10 @@ drive_controller
     ├─ 모드 전환 ── switch_controller 서비스 ──> controller_manager
     │
     └─ 궤도 모드 ── 속도 배열 ──> track_velocity_controller ──> 4개 ring
-                         ▲
-                         └─ /joint_states 기반 반대 속도
-                            ──> leg_velocity_controller ──> 4개 carrier
+                    ├─ Twist ──> TrackedVehicle ──> TrackController 2개
+                    │                              └─> 좌우 트랙 접촉 추진
+                    └─ /joint_states 기반 반대 속도
+                       ──> leg_velocity_controller ──> 4개 carrier
 ```
 
 `drive_controller`가 통합 진입점입니다.
@@ -48,7 +49,8 @@ drive_controller
 2. 궤도 모드 진입 시 바퀴를 정지하고 carrier 목표 자세를
    `[-2.0944, 2.0944, 2.0944, -2.0944]` rad로 보냅니다.
 3. 2초 후 carrier/ring의 position 제어기를 내리고 velocity 제어기를 활성화합니다.
-4. ring 속도를 좌우로 배분하여 직진·후진·제자리 회전을 수행합니다.
+4. ring 속도를 좌우로 배분하고 `/track_cmd_vel` Twist를 함께 보내 실제 트랙
+   접촉으로 직진·후진·제자리 회전을 수행합니다.
 5. ring이 회전하는 동안 `/joint_states`의 실제 ring 속도에 반대되는 carrier
    속도를 50 Hz로 명령해 다리 자세를 유지합니다.
 6. 바퀴 모드 복귀 시 ring을 먼저 정지하고 position 제어기로 되돌린 다음 carrier를
@@ -64,9 +66,10 @@ drive_controller
 ```text
 base_link
 ├─ cover (fixed)
-└─ ring (continuous)
-   └─ carrier (continuous)
-      └─ wheel (continuous)
+├─ ring (continuous)
+│  └─ carrier (continuous)
+│     └─ wheel (continuous)
+└─ track physics link (fixed, 좌우 각 1개; front/rear ring을 감싸는 임시 capsule)
 ```
 
 가동 관절은 wheel 4개, ring 4개, carrier 4개로 총 12개입니다. 좌측 관절 축은
@@ -80,7 +83,8 @@ base_link
 - `URDF.xacro`: 링크, 관절, STL visual/collision, 질량과 관성 정의
 - `URDF.ros2control`: Gazebo 하드웨어 플러그인과 12개 관절의 command/state
   interface 정의
-- `URDF.gazebo`: 재질, 마찰, self-collision 및 `gz_ros2_control` 플러그인 설정
+- `URDF.gazebo`: 재질, 마찰, `gz_ros2_control`, TrackController 및
+  TrackedVehicle 플러그인 설정
 - `materials.xacro`: RViz용 silver 재질 정의
 
 모든 형상은 `meshes/`의 STL을 0.001 배율로 불러옵니다. collision에도 동일한
@@ -97,7 +101,12 @@ base_link
 | `leg_position_controller` | carrier 4개 | position | 서기/접기 자세 명령 |
 | `leg_velocity_controller` | carrier 4개 | velocity | 궤도 주행 중 carrier 자세 보정 |
 | `track_position_controller` | ring 4개 | position | 바퀴 모드에서 ring 고정 |
-| `track_velocity_controller` | ring 4개 | velocity | 궤도 주행 |
+| `track_velocity_controller` | ring 4개 | velocity | 궤도 기구 및 시각 회전 |
+
+실제 궤도 추진은 ros2_control controller가 아니라 Gazebo의 좌우
+`TrackController`가 담당합니다. `TrackedVehicle`은 `/model/URDF/cmd_vel`을 받아
+좌우 트랙 속도로 변환하며, ROS 측 `/track_cmd_vel`은 `ros_gz_bridge`를 통해 해당
+Gazebo Transport 토픽에 연결됩니다.
 
 차동 구동 모델은 바퀴 반지름 0.075 m, 좌우 간격 0.612 m를 사용합니다.
 `open_loop`는 비활성화되어 실제 joint feedback으로 odometry를 계산하며,
@@ -110,7 +119,8 @@ base_link
 바퀴/궤도 주행과 모드 전환을 한 노드에서 담당하는 기본 조작 노드입니다.
 
 - 바퀴 속도: 선속도 0.5 m/s, 각속도 1.0 rad/s
-- 궤도 속도: 3.0 rad/s
+- ring 속도: 3.0 rad/s
+- 물리 트랙 속도: 선속도 0.3 m/s, 각속도 0.6 rad/s
 - 궤도 회전 배율: 0.6
 - carrier 보정 주기: 50 Hz
 - controller manager 서비스 대기: 2초, 전환 응답 제한: 3초
@@ -186,9 +196,10 @@ mobility_ws/
   상태입니다.
 - Gazebo의 controller 생성은 서비스 준비 여부가 아니라 고정 지연 시간에
   의존합니다. 환경이 느리면 spawner가 실패할 수 있습니다.
-- `drive_controller`와 `track_mode_controller`는 별도 spin thread를 실행하면서
-  메인 thread에서도 `spin_once`/`spin_until_future_complete`를 호출하므로 동일
-  node executor 사용 방식에 대한 점검이 필요합니다.
+- `track_mode_controller`는 별도 spin thread를 실행하면서 메인 thread에서도
+  `spin_once`/`spin_until_future_complete`를 호출하므로 동일 node executor 사용
+  방식에 대한 점검이 필요합니다. 기본 `drive_controller`는 future 완료만 기다리도록
+  수정되어 중복 spin을 사용하지 않습니다.
 - 종료 시 마지막 정지 명령을 항상 보내지는 않으므로 조작 노드 종료 전 정지
   명령을 주는 편이 안전합니다.
 - STL 상세 메시를 collision geometry로 그대로 사용해 시뮬레이션 계산 비용이

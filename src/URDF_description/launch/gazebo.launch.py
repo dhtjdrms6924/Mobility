@@ -16,7 +16,13 @@ def generate_launch_description():
     robot_description_file = os.path.join(pkg_ros_gz_rbot, 'urdf', 'URDF.xacro')
     ros_gz_bridge_config = os.path.join(pkg_ros_gz_rbot, 'config', 'ros_gz_bridge_gazebo.yaml')
 
-    robot_description_config = xacro.process_file(robot_description_file)
+    robot_description_config = xacro.process_file(
+        robot_description_file,
+        mappings={
+            'gazebo_version': os.environ.get('MOBILITY_GAZEBO_VERSION', 'fortress'),
+            'use_ros2_control': 'true',
+        },
+    )
     robot_description = {'robot_description': robot_description_config.toxml()}
 
 
@@ -31,7 +37,9 @@ def generate_launch_description():
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(join(pkg_ros_gz_sim, "launch", "gz_sim.launch.py")),
-        launch_arguments={"gz_args": "-r -v 4 empty.sdf"}.items()
+        launch_arguments={
+            "gz_args": os.environ.get('MOBILITY_GZ_ARGS', '-r -v 4 empty.sdf')
+        }.items()
     )
 
     spawn_robot = TimerAction(

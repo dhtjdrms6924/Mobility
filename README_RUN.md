@@ -63,6 +63,69 @@ source install/setup.bash
 ros2 launch URDF_description gazebo.launch.py
 ```
 
+### Gazebo Harmonic 임시 트랙 기본 시험
+
+Fortress에서 공식 TrackController 예제도 추진되지 않는 환경 문제가 확인되어,
+트랙 접촉 물리와 향후 계단 시험은 Docker의 Gazebo Harmonic에서 검증합니다.
+
+```bash
+./docker/harmonic/build.sh
+./docker/harmonic/run-smoke-test.sh
+./docker/harmonic/run-mobility-test.sh
+```
+
+마지막 명령은 Mobility 임시 띠 트랙의 직진, 후진, 좌회전, 우회전을 각각 독립된
+시뮬레이션에서 자동 판정합니다. 특정 동작만 다시 시험하려면 다음처럼 실행합니다.
+
+```bash
+./docker/harmonic/run-mobility-test.sh left_turn
+```
+
+세부 구조와 수동 명령은
+`docs/reference/2026-08-02-harmonic-docker-track-simulation.md`를 참고하세요.
+
+GUI에서 직접 조작하려면 터미널 1에서 다음을 실행합니다. 실행 스크립트는 호스트의
+`/dev/dri`와 video/render 그룹을 컨테이너에 전달해 Intel GPU 가속을 사용합니다.
+
+```bash
+xhost +si:localuser:root
+./docker/harmonic/run-gui.sh
+```
+
+터미널 2에서는 키보드 조작기를 실행합니다.
+
+```bash
+./docker/harmonic/run-keyboard-teleop.sh
+```
+
+위 두 명령은 트랙 물리만 빠르게 확인하는 단독 시험입니다. `f` 모드 전환을 포함한
+기존 `drive_controller` 통합 시험은 다음 명령을 사용합니다.
+
+터미널 1:
+
+```bash
+xhost +si:localuser:root
+./docker/harmonic/run-integrated-gui.sh
+```
+
+터미널 2 (`Configured and activated` 로그가 모두 나온 뒤):
+
+```bash
+./docker/harmonic/run-integrated-teleop.sh
+```
+
+통합 시험은 바퀴 모드로 시작합니다. `f`로 트랙 모드에 진입하면
+`diff_drive_controller`가 비활성화되므로 바퀴는 구동 명령을 받지 않습니다.
+이때 보이는 바퀴 회전은 지면 및 주변 형상 접촉에 따른 수동 회전이고, 실제 추진은
+ROS `/track_cmd_vel`이 Harmonic `/model/URDF/cmd_vel`로 브리지되어 임시 띠 트랙의
+표면 속도를 만드는 방식입니다.
+
+종료 후에는 X11 권한을 복원합니다.
+
+```bash
+xhost -si:localuser:root
+```
+
 로봇은 Gazebo 시작 약 5초 후 생성되고, 각 제어기는 약 8~10초 후 활성화됩니다.
 터미널에 `Configured and activated` 메시지가 표시될 때까지 기다린 뒤 조작 노드를
 실행하세요.
@@ -158,6 +221,23 @@ ros2 control list_controllers
 
 `leg_velocity_controller`와 `track_velocity_controller`는 바퀴 모드에서
 `inactive`가 정상이며, 궤도 모드로 전환하면 활성 상태가 서로 바뀝니다.
+
+Gazebo 트랙 플러그인은 controller manager 목록에 나타나지 않습니다. 다음 명령으로
+별도 확인합니다.
+
+```bash
+gz topic -l | grep -E 'cmd_vel|track_cmd_vel'
+```
+
+정상 로드 시 적어도 다음 토픽이 존재합니다.
+
+```text
+/model/URDF/cmd_vel
+/model/URDF/link/left_track_physics_link/track_cmd_vel
+/model/URDF/link/right_track_physics_link/track_cmd_vel
+```
+
+ROS bridge는 `/track_cmd_vel`을 `/model/URDF/cmd_vel`에 전달합니다.
 
 ### `Package 'URDF_description' not found`
 

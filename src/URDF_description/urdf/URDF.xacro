@@ -1,6 +1,10 @@
 <?xml version="1.0" ?>
 <robot name="URDF" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
+<xacro:arg name="gazebo_version" default="fortress"/>
+<!-- Harmonic 단독 검증(false)과 ROS 2 통합 제어(true)를 분리한다. -->
+<xacro:arg name="use_ros2_control" default="false"/>
+
 <xacro:include filename="$(find URDF_description)/urdf/materials.xacro" />
 <xacro:include filename="$(find URDF_description)/urdf/URDF.ros2control" />
 <xacro:include filename="$(find URDF_description)/urdf/URDF.gazebo" />
@@ -511,6 +515,126 @@
   <child link="ring_right_front_v1_1"/>
   <axis xyz="0.0 0.0 -1.0"/>
   <dynamics damping="2.0" friction="1.0"/>
+</joint>
+
+<!--
+  Gazebo TrackController용 임시 트랙. 각 트랙은 같은 쪽 front/rear ring 두 개를
+  감싸는 캡슐 형상이며 carrier와 wheel에는 연결되지 않는다. 실제 CAD track이
+  확정되면 visual은 mesh로 교체하되 collision은 단순 형상을 유지한다.
+
+  ring 외경 약 0.18 m, 폭 0.06 m, front/rear 축간 거리 0.6054 m를 기준으로
+  반지름 0.10 m, 폭 0.07 m인 중앙 box + 앞뒤 cylinder로 근사한다.
+-->
+<link name="left_track_physics_link">
+  <inertial>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <mass value="1.0"/>
+    <inertia ixx="0.002" iyy="0.030" izz="0.030"
+             ixy="0" ixz="0" iyz="0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <box size="0.6054 0.07 0.20"/>
+    </geometry>
+    <material name="track_black">
+      <color rgba="0.08 0.08 0.08 1"/>
+    </material>
+  </visual>
+  <visual>
+    <origin xyz="-0.3027 0 0" rpy="1.5708 0 0"/>
+    <geometry>
+      <cylinder radius="0.10" length="0.07"/>
+    </geometry>
+    <material name="track_black"/>
+  </visual>
+  <visual>
+    <origin xyz="0.3027 0 0" rpy="1.5708 0 0"/>
+    <geometry>
+      <cylinder radius="0.10" length="0.07"/>
+    </geometry>
+    <material name="track_black"/>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <box size="0.6054 0.07 0.20"/>
+    </geometry>
+  </collision>
+  <collision>
+    <origin xyz="-0.3027 0 0" rpy="1.5708 0 0"/>
+    <geometry>
+      <cylinder radius="0.10" length="0.07"/>
+    </geometry>
+  </collision>
+  <collision>
+    <origin xyz="0.3027 0 0" rpy="1.5708 0 0"/>
+    <geometry>
+      <cylinder radius="0.10" length="0.07"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="left_track_physics_joint" type="fixed">
+  <origin xyz="-0.29939 0.019776 0.066" rpy="-1.5708 0 0"/>
+  <parent link="base_link"/>
+  <child link="left_track_physics_link"/>
+</joint>
+
+<link name="right_track_physics_link">
+  <inertial>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <mass value="1.0"/>
+    <inertia ixx="0.002" iyy="0.030" izz="0.030"
+             ixy="0" ixz="0" iyz="0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <box size="0.6054 0.07 0.20"/>
+    </geometry>
+    <material name="track_black">
+      <color rgba="0.08 0.08 0.08 1"/>
+    </material>
+  </visual>
+  <visual>
+    <origin xyz="-0.3027 0 0" rpy="1.5708 0 0"/>
+    <geometry>
+      <cylinder radius="0.10" length="0.07"/>
+    </geometry>
+    <material name="track_black"/>
+  </visual>
+  <visual>
+    <origin xyz="0.3027 0 0" rpy="1.5708 0 0"/>
+    <geometry>
+      <cylinder radius="0.10" length="0.07"/>
+    </geometry>
+    <material name="track_black"/>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <box size="0.6054 0.07 0.20"/>
+    </geometry>
+  </collision>
+  <collision>
+    <origin xyz="-0.3027 0 0" rpy="1.5708 0 0"/>
+    <geometry>
+      <cylinder radius="0.10" length="0.07"/>
+    </geometry>
+  </collision>
+  <collision>
+    <origin xyz="0.3027 0 0" rpy="1.5708 0 0"/>
+    <geometry>
+      <cylinder radius="0.10" length="0.07"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="right_track_physics_joint" type="fixed">
+  <origin xyz="-0.29939 0.019776 -0.466" rpy="-1.5708 0 0"/>
+  <parent link="base_link"/>
+  <child link="right_track_physics_link"/>
 </joint>
 
 </robot>

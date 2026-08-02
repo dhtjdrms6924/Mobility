@@ -123,10 +123,155 @@
   <self_collide>true</self_collide>
 </gazebo>
 
+<!--
+  fdir1은 트랙 진행 방향(X)이 아니라 폭 방향(Z)이다. Fortress 공식 예제처럼
+  mu2의 큰 마찰값이 진행 방향에 적용되어 TrackController의 표면 속도가 추진력을
+  만들도록 한다.
+-->
+<gazebo reference="left_track_physics_link">
+  <material>Gazebo/Black</material>
+  <mu1>0.7</mu1>
+  <mu2>150.0</mu2>
+  <fdir1>0 1 0</fdir1>
+  <self_collide>false</self_collide>
+  <gravity>true</gravity>
+</gazebo>
+
+<gazebo reference="right_track_physics_link">
+  <material>Gazebo/Black</material>
+  <mu1>0.7</mu1>
+  <mu2>150.0</mu2>
+  <fdir1>0 1 0</fdir1>
+  <self_collide>false</self_collide>
+  <gravity>true</gravity>
+</gazebo>
+
+<!-- fixed joint가 SDF 변환 중 base_link에 lump되지 않게 유지한다. -->
+<gazebo reference="left_track_physics_joint">
+  <preserveFixedJoint>true</preserveFixedJoint>
+</gazebo>
+
+<gazebo reference="right_track_physics_joint">
+  <preserveFixedJoint>true</preserveFixedJoint>
+</gazebo>
+
+<xacro:if value="${'$(arg gazebo_version)' == 'fortress'}">
+<gazebo>
+  <plugin filename="libignition-gazebo-track-controller-system.so"
+          name="gz::sim::systems::TrackController">
+    <link>left_track_physics_link</link>
+    <min_velocity>-1.0</min_velocity>
+    <max_velocity>1.0</max_velocity>
+    <debug>1</debug>
+  </plugin>
+
+  <plugin filename="libignition-gazebo-track-controller-system.so"
+          name="gz::sim::systems::TrackController">
+    <link>right_track_physics_link</link>
+    <min_velocity>-1.0</min_velocity>
+    <max_velocity>1.0</max_velocity>
+    <debug>1</debug>
+  </plugin>
+
+  <plugin filename="ignition-gazebo-tracked-vehicle-system"
+          name="gz::sim::systems::TrackedVehicle">
+    <left_track>
+      <!-- CAD Z+ 쪽 link는 base_link 회전 후 월드 기준 오른쪽에 위치한다. -->
+      <link>right_track_physics_link</link>
+    </left_track>
+    <right_track>
+      <link>left_track_physics_link</link>
+    </right_track>
+    <tracks_separation>0.532</tracks_separation>
+    <steering_efficiency>0.5</steering_efficiency>
+    <linear_velocity>
+      <min_velocity>-0.6</min_velocity>
+      <max_velocity>0.6</max_velocity>
+    </linear_velocity>
+    <debug>0</debug>
+  </plugin>
+</gazebo>
+</xacro:if>
+
+<xacro:if value="${'$(arg gazebo_version)' == 'harmonic'}">
+<gazebo>
+  <plugin filename="gz-sim-track-controller-system"
+          name="gz::sim::systems::TrackController">
+    <link>left_track_physics_link</link>
+    <min_velocity>-1.0</min_velocity>
+    <max_velocity>1.0</max_velocity>
+    <debug>1</debug>
+  </plugin>
+
+  <plugin filename="gz-sim-track-controller-system"
+          name="gz::sim::systems::TrackController">
+    <link>right_track_physics_link</link>
+    <min_velocity>-1.0</min_velocity>
+    <max_velocity>1.0</max_velocity>
+    <debug>1</debug>
+  </plugin>
+
+  <plugin filename="gz-sim-tracked-vehicle-system"
+          name="gz::sim::systems::TrackedVehicle">
+    <left_track>
+      <!-- CAD Z+ 쪽 link는 base_link 회전 후 월드 기준 오른쪽에 위치한다. -->
+      <link>right_track_physics_link</link>
+    </left_track>
+    <right_track>
+      <link>left_track_physics_link</link>
+    </right_track>
+    <tracks_separation>0.532</tracks_separation>
+    <tracks_height>0.20</tracks_height>
+    <steering_efficiency>0.5</steering_efficiency>
+    <linear_velocity>
+      <min_velocity>-0.6</min_velocity>
+      <max_velocity>0.6</max_velocity>
+    </linear_velocity>
+    <debug>0</debug>
+  </plugin>
+
+  <!-- ROS 통합 전의 단독 검증 구성: 시작부터 확인된 트랙 자세를 유지한다. -->
+  <xacro:unless value="$(arg use_ros2_control)">
+  <plugin filename="gz-sim-joint-position-controller-system"
+          name="gz::sim::systems::JointPositionController">
+    <joint_name>left_front_ring</joint_name>
+    <initial_position>-2.0944</initial_position>
+  </plugin>
+  <plugin filename="gz-sim-joint-position-controller-system"
+          name="gz::sim::systems::JointPositionController">
+    <joint_name>left_rear_ring</joint_name>
+    <initial_position>2.0944</initial_position>
+  </plugin>
+  <plugin filename="gz-sim-joint-position-controller-system"
+          name="gz::sim::systems::JointPositionController">
+    <joint_name>right_front_ring</joint_name>
+    <initial_position>2.0944</initial_position>
+  </plugin>
+  <plugin filename="gz-sim-joint-position-controller-system"
+          name="gz::sim::systems::JointPositionController">
+    <joint_name>right_rear_ring</joint_name>
+    <initial_position>-2.0944</initial_position>
+  </plugin>
+  </xacro:unless>
+</gazebo>
+</xacro:if>
+
+<xacro:if value="${'$(arg gazebo_version)' == 'fortress'}">
 <gazebo>
   <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
     <parameters>$(find URDF_description)/config/controllers.yaml</parameters>
   </plugin>
 </gazebo>
+</xacro:if>
+
+<xacro:if value="${'$(arg gazebo_version)' == 'harmonic'}">
+<xacro:if value="$(arg use_ros2_control)">
+<gazebo>
+  <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+    <parameters>$(find URDF_description)/config/controllers.yaml</parameters>
+  </plugin>
+</gazebo>
+</xacro:if>
+</xacro:if>
 
 </robot>
