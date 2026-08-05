@@ -31,7 +31,7 @@ def generate_launch_description():
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(join(pkg_ros_gz_sim, "launch", "gz_sim.launch.py")),
-        launch_arguments={"gz_args": "-r -v 4 empty.sdf"}.items()
+        launch_arguments={"gz_args": "-r -v 4 " + os.path.join(pkg_ros_gz_rbot, "worlds", "stairs_v4.sdf")}.items()
     )
 
     spawn_robot = TimerAction(
@@ -87,7 +87,18 @@ def generate_launch_description():
         actions=[Node(
             package='controller_manager',
             executable='spawner',
-            arguments=['leg_position_controller'],
+            arguments=['front_leg_position_controller'],
+            output='screen',
+        )]
+    )
+
+
+    rear_leg_position_spawner = TimerAction(
+        period=10.0,
+        actions=[Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=['rear_leg_position_controller'],
             output='screen',
         )]
     )
@@ -112,15 +123,6 @@ def generate_launch_description():
         )]
     )
 
-    leg_velocity_spawner = TimerAction(
-    period=10.0,
-    actions=[Node(
-        package='controller_manager',
-        executable='spawner',
-        arguments=['leg_velocity_controller', '--inactive'],
-        output='screen',
-        )]
-    )
     # --- 추가된 부분 끝 ---
 
     return LaunchDescription([
@@ -131,7 +133,7 @@ def generate_launch_description():
         joint_state_broadcaster_spawner,
         diff_drive_spawner,
         leg_position_spawner,
+        rear_leg_position_spawner,
         track_position_spawner,
         track_velocity_spawner,
-        leg_velocity_spawner,
     ])

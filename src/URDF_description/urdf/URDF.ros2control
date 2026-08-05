@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <!--
+<!--
     1단계 스코프:
       - *_wheel  (4개) : velocity 인터페이스로 주행 (diff_drive_controller가 사용)
       - *_carrier (4개): position 인터페이스, 지금은 0으로 고정 (다리 자세 제어는 나중 단계)
@@ -114,5 +114,6 @@
       <state_interface name="velocity"/>
     </joint>
   </ros2_control>
+
 
 </robot>

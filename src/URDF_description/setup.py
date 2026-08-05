@@ -15,7 +15,8 @@ setup(
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
         (os.path.join('share', package_name, 'urdf'), glob('urdf/*')),
         (os.path.join('share', package_name, 'meshes'), glob('meshes/*')),
-        (os.path.join('share', package_name, 'config'), glob('config/*'))
+        (os.path.join('share', package_name, 'config'), glob('config/*')),
+        (os.path.join('share', package_name, 'worlds'), glob('worlds/*'))
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -29,6 +30,7 @@ setup(
             'leg_pose_teleop = URDF_description.leg_pose_teleop:main',
             'track_mode_controller = URDF_description.track_mode_controller:main',
             'drive_controller = URDF_description.drive_controller:main',
+            'ring_to_track_bridge = URDF_description.ring_to_track_bridge:main',
         ],
     },
 )

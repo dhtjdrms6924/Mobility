@@ -1,5 +1,5 @@
-<?xml version="1.0" ?>
-<robot name="URDF" xmlns:xacro="http://www.ros.org/wiki/xacro" >
+<?xml version="1.0"?>
+<robot name="urdf_ver2" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
 <xacro:property name="body_color" value="Gazebo/Silver" />
 
@@ -11,122 +11,215 @@
   <gravity>true</gravity>
 </gazebo>
 
-<gazebo reference="cover_left_front_v2_1">
+<gazebo reference="cabin_urdf_v1_1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="cover_left_rear_v2_1">
+<gazebo reference="cabin_urdf_v1__1__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="cover_right_front_v1_1">
+<gazebo reference="ring_urdf_v2_1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="cover_right_rear_v1_1">
+<gazebo reference="ring_urdf_v2__2__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="ring_right_rear_v1_1">
+<gazebo reference="ring_urdf_v2__1__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="carrier_right_rear_v2_1">
+<gazebo reference="ring_urdf_v2__3__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="carrier_right_front_v2_1">
+<gazebo reference="carrier_urdf_v1_1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="ring_left_rear_v1_1">
+<gazebo reference="carrier_urdf_v1__2__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="carrier_left_rear_v2_1">
+<gazebo reference="carrier_urdf_v1__1__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="ring_left_front_v1_1">
+<gazebo reference="carrier_urdf_v1__3__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="carrier_left_front_v2_1">
+<gazebo reference="chain_urdf_v2_1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="wheel_left_front_v1_1">
+<gazebo reference="chain_urdf_v2__1__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="wheel_left_rear_v1_1">
+<gazebo reference="cover_urdf_v2__1__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="wheel_right_front_v1_1">
+<gazebo reference="cover_urdf_v2__2__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="wheel_right_rear_v1_1">
+<gazebo reference="cover_urdf_v2__3__1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
-<gazebo reference="ring_right_front_v1_1">
+<gazebo reference="cover_urdf_v2_1">
   <material>${body_color}</material>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
+<gazebo reference="wheel_urdf_v1_1">
+  <material>${body_color}</material>
+  <mu1>0.2</mu1>
+  <mu2>0.2</mu2>
+  <self_collide>true</self_collide>
+</gazebo>
+
+<gazebo reference="wheel_urdf_v1__2__1">
+  <material>${body_color}</material>
+  <mu1>0.2</mu1>
+  <mu2>0.2</mu2>
+  <self_collide>true</self_collide>
+</gazebo>
+
+<gazebo reference="wheel_urdf_v1__3__1">
+  <material>${body_color}</material>
+  <mu1>0.2</mu1>
+  <mu2>0.2</mu2>
+  <self_collide>true</self_collide>
+</gazebo>
+
+<gazebo reference="wheel_urdf_v1__1__1">
+  <material>${body_color}</material>
+  <mu1>0.2</mu1>
+  <mu2>0.2</mu2>
+  <self_collide>true</self_collide>
+</gazebo>
+
+
+<!-- =========================================================================
+     TRACK BELT: chain_urdf_v2_1 = LEFT track, chain_urdf_v2__1__1 = RIGHT
+     track. preserveFixedJoint/disableFixedJointLumping keep them separate
+     from being lumped into cover by Gazebo's fixed-joint reduction.
+     ========================================================================= -->
+
+<gazebo reference="Rigid 15">
+  <preserveFixedJoint>true</preserveFixedJoint>
+  <disableFixedJointLumping>true</disableFixedJointLumping>
+</gazebo>
+
+<gazebo reference="Rigid 16">
+  <preserveFixedJoint>true</preserveFixedJoint>
+  <disableFixedJointLumping>true</disableFixedJointLumping>
+</gazebo>
+
+<!-- =========================================================================
+     Gazebo Sim native track physics.
+     [ASSUMED] tracks_separation / track_mu / track_mu2 / max_linear_speed
+     carried over as starting points; re-tune once it drives.
+     ========================================================================= -->
+<gazebo>
+  <plugin filename="gz-sim-tracked-vehicle-system" name="gz::sim::systems::TrackedVehicle">
+    <left_track>
+      <link>chain_urdf_v2_1</link>
+    </left_track>
+    <right_track>
+      <link>chain_urdf_v2__1__1</link>
+    </right_track>
+    <tracks_separation>0.612</tracks_separation>
+    <track_height>0.2</track_height>
+    <track_mu>4.0</track_mu>
+    <track_mu2>2.0</track_mu2>
+    <debug>1</debug>
+  </plugin>
+</gazebo>
+
+<gazebo reference="chain_urdf_v2_1">
+  <plugin filename="gz-sim-track-controller-system" name="gz::sim::systems::TrackController">
+    <link>chain_urdf_v2_1</link>
+    <velocity_topic>/model/URDF/link/chain_urdf_v2_1/track_cmd_vel</velocity_topic>
+    <max_linear_speed>1.0</max_linear_speed>
+    <debug>1</debug>
+  </plugin>
+</gazebo>
+
+<gazebo reference="chain_urdf_v2__1__1">
+  <plugin filename="gz-sim-track-controller-system" name="gz::sim::systems::TrackController">
+    <link>chain_urdf_v2__1__1</link>
+    <velocity_topic>/model/URDF/link/chain_urdf_v2__1__1/track_cmd_vel</velocity_topic>
+    <max_linear_speed>1.0</max_linear_speed>
+    <debug>1</debug>
+  </plugin>
+</gazebo>
+
+<!-- =========================================================================
+     [필수] gz_ros2_control 시스템 플러그인: 이게 있어야 Gazebo가 실제로
+     controller_manager 노드를 띄우고, URDF.ros2control에 선언된 하드웨어
+     인터페이스(gz_ros2_control/GazeboSimSystem)와 controllers.yaml의
+     컨트롤러들을 실제로 로드/구동함. 이게 없으면 diff_drive_controller 등
+     모든 컨트롤러가 스폰 안 되고, drive_controller.py의
+     switch_controller 서비스 호출도 실패함.
+     ========================================================================= -->
 <gazebo>
   <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
     <parameters>$(find URDF_description)/config/controllers.yaml</parameters>
   </plugin>
 </gazebo>
+
 
 </robot>

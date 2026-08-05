@@ -128,7 +128,7 @@ class TrackModeController(Node):
 
         ok = self.switch_controllers(
             activate=['leg_velocity_controller', 'track_velocity_controller'],
-            deactivate=['leg_position_controller', 'track_position_controller'],
+            deactivate=['leg_position_controller', 'track_position_controller', 'diff_drive_controller'],
         )
         if ok:
             self.is_track_mode = True
@@ -148,7 +148,7 @@ class TrackModeController(Node):
         self.is_track_mode = False  # 폐루프 캐리어 명령 중단
 
         ok = self.switch_controllers(
-            activate=['leg_position_controller', 'track_position_controller'],
+            activate=['leg_position_controller', 'track_position_controller', 'diff_drive_controller'],
             deactivate=['leg_velocity_controller', 'track_velocity_controller'],
         )
         if ok:
