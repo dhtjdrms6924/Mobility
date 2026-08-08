@@ -31,7 +31,7 @@ def generate_launch_description():
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(join(pkg_ros_gz_sim, "launch", "gz_sim.launch.py")),
-        launch_arguments={"gz_args": "-r -v 4 " + os.path.join(pkg_ros_gz_rbot, "worlds", "stairs_v4.sdf")}.items()
+        launch_arguments={"gz_args": "-r -v 4 " + os.path.join(pkg_ros_gz_rbot, "worlds", "stairs_v13.sdf")}.items()
     )
 
     spawn_robot = TimerAction(
